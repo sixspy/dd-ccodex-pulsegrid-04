@@ -127,3 +127,142 @@ th { color: var(--muted); font-weight: 500; position: sticky; top: 36px; backgro
 }
 .hex { font-family: Consolas, monospace; word-break: break-all; color: var(--mint); }
 .empty { color: var(--muted); padding: 12px; }
+
+/* ===== pulsegrid-04：IOA 越界守卫三面同源 ===== */
+.caliber-line {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--amber);
+  border: 1px solid var(--line);
+  background: #141d17;
+  border-radius: 4px;
+  padding: 8px 10px;
+}
+.login-hint { font-size: 12px; }
+.pill-guard { color: #f0c987; border-color: #6b5430; background: rgba(226, 177, 90, 0.08); font-weight: 600; }
+.pill-warn { color: var(--danger); border-color: #6e3a32; background: rgba(224, 122, 106, 0.1); }
+
+/* 间隔树状态面 */
+.tree-station-block { border-bottom: 1px solid #1f2c24; }
+.tree-station { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.station-badge {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--mint);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 1px 8px;
+  background: #16201a;
+}
+.station-badge.hot { color: #ffb3a7; border-color: #6e3a32; background: rgba(224, 122, 106, 0.12); }
+.range-row { display: flex; flex-wrap: wrap; gap: 4px; padding: 2px 12px 6px; }
+.range-chip {
+  font-size: 11px;
+  color: var(--muted);
+  border: 1px dashed #3a5244;
+  border-radius: 3px;
+  padding: 0 6px;
+  white-space: nowrap;
+}
+.tree-bay { padding: 6px 12px 4px 22px; }
+.bay-title { color: var(--ink); font-size: 13px; }
+.tree-point {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 4px 10px 4px 36px;
+  color: var(--ink);
+  cursor: pointer;
+  border-radius: 4px;
+}
+.tree-point.pointActive { background: rgba(226, 177, 90, 0.14); outline: 1px solid #6b5430; }
+.point-main { min-width: 0; display: grid; gap: 1px; }
+.point-line { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.point-kind { font-style: normal; color: var(--muted); font-size: 10px; margin-left: 5px; border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; }
+.point-value { font-size: 11px; color: var(--mint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.point-value.dim { color: #63766a; }
+.dot { width: 9px; height: 9px; border-radius: 50%; margin-top: 4px; flex: none; display: inline-block; }
+.dot-online { background: var(--ok); box-shadow: 0 0 6px rgba(125, 206, 160, 0.8); }
+.dot-unseen { background: #46564c; }
+.dot-warn { background: var(--amber); box-shadow: 0 0 6px rgba(226, 177, 90, 0.8); }
+.tree-legend { display: flex; flex-wrap: wrap; gap: 10px; padding: 10px 12px; font-size: 11px; color: var(--muted); position: sticky; bottom: 0; background: #121a15; border-top: 1px solid var(--line); }
+.tree-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.tree-legend .dot { margin-top: 0; }
+
+/* 帧入册台守卫卡 */
+.guard-card { margin: 10px 12px 0; border: 1px solid #4a3f28; background: linear-gradient(180deg, rgba(226,177,90,0.07), rgba(226,177,90,0.02)); border-radius: 6px; padding: 10px 12px; display: grid; gap: 8px; }
+.guard-head { display: flex; justify-content: space-between; gap: 10px; align-items: center; color: var(--amber); font-size: 13px; font-weight: 600; flex-wrap: wrap; }
+.budget { font-size: 11px; color: var(--muted); font-weight: 400; }
+.guard-stations { display: grid; gap: 5px; }
+.guard-station { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px; }
+.guard-name { color: var(--ink); min-width: 118px; }
+.guard-count { margin-left: auto; font-size: 12px; color: var(--mint); border: 1px solid var(--line); border-radius: 999px; padding: 1px 9px; background: #16201a; }
+.guard-count.hot { color: #ffb3a7; border-color: #6e3a32; background: rgba(224,122,106,0.12); font-weight: 600; }
+.guard-actions { gap: 8px; }
+button.mini { padding: 3px 9px; font-size: 12px; border-radius: 4px; }
+.pending-chip { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--amber); border: 1px solid #6b5430; background: rgba(226,177,90,0.08); border-radius: 4px; padding: 5px 9px; }
+.inbox-line { font-size: 12px; color: var(--muted); padding: 2px 0; }
+.inbox-batch { color: var(--ink); font-family: Consolas, monospace; }
+
+.frame-draft { border-color: #6e3a32; background: #171210; }
+
+/* 遥测册版本与来源 */
+.filter-bar { display: flex; align-items: center; gap: 8px; padding: 6px 8px; font-size: 12px; color: var(--amber); border-bottom: 1px solid var(--line); }
+.src-mark { font-size: 10px; color: var(--amber); border: 1px solid #6b5430; border-radius: 3px; padding: 0 4px; margin-left: 4px; }
+tr.revrow td { background: rgba(226, 177, 90, 0.05); }
+
+/* 隔离廊改派 */
+.dock { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(220px, 0.72fr); }
+.dock-quar table { font-size: 12px; }
+.cell-batch { cursor: pointer; white-space: nowrap; }
+.cell-reason { min-width: 150px; }
+.sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.reason-text { cursor: pointer; line-height: 1.45; }
+.tag { display: inline-block; font-size: 11px; border-radius: 3px; padding: 1px 7px; white-space: nowrap; border: 1px solid var(--line); }
+.tag-pending { color: #f0c987; border-color: #6b5430; background: rgba(226,177,90,0.1); }
+.tag-sealed { color: var(--muted); border-color: #3a5244; background: #16201a; }
+.tag-reject { color: var(--danger); border-color: #6e3a32; background: rgba(224,122,106,0.08); }
+tr.sealed { opacity: 0.78; }
+.revise-box { display: grid; gap: 5px; margin-top: 7px; }
+.revise-box select { width: 100%; padding: 4px 6px; font-size: 12px; background: #0e1511; border: 1px solid var(--line); border-radius: 4px; color: var(--ink); }
+.revise-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.sealed-note { margin-top: 6px; font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+.link-note { padding: 8px; font-size: 11px; }
+
+/* 浮动 toast */
+.toast-float {
+  position: fixed;
+  right: 18px;
+  bottom: 318px;
+  max-width: min(460px, calc(100vw - 36px));
+  z-index: 20;
+  border-radius: 6px;
+  padding: 10px 14px;
+  font-size: 13px;
+  line-height: 1.5;
+  border: 1px solid var(--line);
+  background: #1a241e;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+}
+.toast-float.ok { color: var(--ok); border-color: #3f6b52; }
+.toast-float.warn { color: #f0c987; border-color: #6b5430; }
+
+@media (max-width: 1280px) {
+  .console { grid-template-columns: 248px minmax(0, 1fr); }
+  .dock { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(200px, 0.7fr); }
+  .guard-count { margin-left: 0; }
+}
+
+/* 裁决卡原因码 */
+.reason-code-tag {
+  display: inline-block;
+  margin-left: 8px;
+  font-family: Consolas, monospace;
+  font-size: 11px;
+  letter-spacing: 0.03em;
+  color: #ffd9a8;
+  background: rgba(224, 122, 106, 0.16);
+  border: 1px solid #6e3a32;
+  border-radius: 3px;
+  padding: 0 6px;
+}

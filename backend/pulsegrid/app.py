@@ -3,14 +3,16 @@
 from __future__ import annotations
 
 import json
+import time
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from pulsegrid.asdu.type_catalog import TypeCatalog
 from pulsegrid.http.routes_gate import router as gate_router
+from pulsegrid.http.routes_ioa import router as ioa_router
 from pulsegrid.http.routes_ledger import router as ledger_router
 from pulsegrid.http.routes_stream import router as stream_router
 from pulsegrid.pipeline.dispatch import Dispatcher
@@ -49,6 +51,15 @@ def create_app() -> FastAPI:
         for batch in demo_batches():
             pipeline.ingest(badge="grid01", **batch)
     app = FastAPI(title="脉冲网远动调度台", version="2.0.0")
+
+    @app.middleware("http")
+    async def server_timing(request: Request, call_next):
+        # 服务端处理耗时（含鉴权与管道裁决/落库），供拒写延迟预算同源核验。
+        started = time.perf_counter()
+        response = await call_next(request)
+        response.headers["X-PG04-Server-Ms"] = f"{(time.perf_counter() - started) * 1000:.2f}"
+        return response
+
     app.state.settings = settings
     app.state.store = store
     app.state.yard = yard
@@ -58,6 +69,7 @@ def create_app() -> FastAPI:
     app.include_router(gate_router, prefix="/api/gate")
     app.include_router(stream_router, prefix="/api/stream")
     app.include_router(ledger_router, prefix="/api/ledger")
+    app.include_router(ioa_router, prefix="/api/ioa")
     _mount_console(app, settings.root)
     return app
 

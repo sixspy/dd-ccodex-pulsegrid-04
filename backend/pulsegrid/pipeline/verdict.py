@@ -23,6 +23,9 @@ class FrameVerdict:
     nr: int | None = None
     hex_slice: str = ""
     bay_code: str = ""
+    lane_kind: str = "reject"
+    draft_status: str = ""
+    guard_count: int | None = None
     objects: list[dict] = field(default_factory=list)
 
     def to_dict(self) -> dict:
@@ -43,5 +46,8 @@ class FrameVerdict:
             "nr": self.nr,
             "hex_slice": self.hex_slice,
             "bay_code": self.bay_code,
+            "lane_kind": self.lane_kind,
+            "draft_status": self.draft_status,
+            "guard_count": self.guard_count,
             "objects": self.objects,
         }

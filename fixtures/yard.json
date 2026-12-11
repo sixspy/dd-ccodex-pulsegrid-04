@@ -8,6 +8,9 @@
       "link_phase": "传输中",
       "k_max": 12,
       "w_max": 8,
+      "ioa_ranges": [
+        {"low": 1000, "high": 3999, "label": "青浦变 IOA 量程段 1000-3999（QB1=1xxx / QB2=2xxx / QB3=3xxx）"}
+      ],
       "bays": [
         {
           "code": "QB1",
@@ -54,6 +57,9 @@
       "link_phase": "停传",
       "k_max": 12,
       "w_max": 8,
+      "ioa_ranges": [
+        {"low": 11000, "high": 12999, "label": "张江变 IOA 量程段 11000-12999（ZB1=11xxx / ZB2=12xxx）"}
+      ],
       "bays": [
         {
           "code": "ZB1",

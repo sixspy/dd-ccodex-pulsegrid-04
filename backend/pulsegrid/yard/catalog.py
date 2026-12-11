@@ -55,6 +55,19 @@ class Bay:
         return {"code": self.code, "name": self.name, "voltage_kv": self.voltage_kv, "points": ordered}
 
 
+@dataclass(frozen=True)
+class IoaRange:
+    low: int
+    high: int
+    label: str = ""
+
+    def contains(self, ioa: int) -> bool:
+        return self.low <= ioa <= self.high
+
+    def public(self) -> dict:
+        return {"low": self.low, "high": self.high, "label": self.label}
+
+
 @dataclass
 class Station:
     code: str
@@ -65,6 +78,7 @@ class Station:
     k_max: int
     w_max: int
     bays: list[Bay]
+    ioa_ranges: list[IoaRange] = field(default_factory=list)
 
     def public(self) -> dict:
         return {
@@ -75,8 +89,29 @@ class Station:
             "link_phase": self.link_phase,
             "k_max": self.k_max,
             "w_max": self.w_max,
+            "ioa_ranges": [item.public() for item in self.ioa_ranges],
             "bays": [bay.public() for bay in self.bays],
         }
+
+
+class IoaCheck:
+    """IOA 合法性裁决结果（地址量程面与点表面共用同一份结论）。"""
+
+    def __init__(
+        self,
+        ok: bool,
+        code: str,
+        detail: str,
+        bay_code: str,
+        bay: Bay | None,
+        point: Point | None,
+    ):
+        self.ok = ok
+        self.code = code
+        self.detail = detail
+        self.bay_code = bay_code
+        self.bay = bay
+        self.point = point
 
 
 class YardBook:
@@ -122,17 +157,52 @@ class YardBook:
             return None
         return found[1]
 
-    def allow(self, common_addr: int, ioa: int, direction: str) -> tuple[bool, str, str]:
+    def ranges_of(self, common_addr: int) -> list[IoaRange]:
+        station = self.by_ca.get(common_addr)
+        return list(station.ioa_ranges) if station is not None else []
+
+    def range_label_for(self, common_addr: int, ioa: int) -> str:
+        for item in self.ranges_of(common_addr):
+            if item.contains(ioa):
+                return item.label or f"{item.low}-{item.high}"
+        return ""
+
+    def classify_ioa(self, common_addr: int, ioa: int) -> "IoaCheck":
+        """IOA 三道同源闸门：厂站存在 → 地址量程区间 → 间隔点表登记。
+
+        任一不过都判定 IOA_OOB；只有点表登记的地址才允许进入正式测点。
+        """
         station = self.by_ca.get(common_addr)
         if station is None:
-            return False, "CA_UNKNOWN", ""
-        if ioa == 0 and direction != "monitor":
-            return True, "", station.code
+            return IoaCheck(False, "CA_UNKNOWN", f"公共地址{common_addr}不在厂站间隔树", "", None, None)
+        if ioa == 0:
+            # IOA=0 为广播/全局地址，不对应具体测点，监控帧不得写测点。
+            return IoaCheck(False, "IOA_OOB", f"IOA 0 为广播地址，不对应任何间隔测点", station.code, None, None)
+        ranges = station.ioa_ranges
+        if ranges and not any(item.contains(ioa) for item in ranges):
+            span = "、".join(f"[{item.low},{item.high}]" for item in ranges)
+            return IoaCheck(
+                False,
+                "IOA_OOB",
+                f"IOA {ioa} 超出{station.name}合法地址量程 {span}",
+                station.code,
+                None,
+                None,
+            )
         found = self.points.get((common_addr, ioa))
         if found is None:
-            return False, "IOA_OOB", ""
-        bay, _point = found
-        return True, "", bay.code
+            detail = f"IOA {ioa} 在{station.name}量程内但未登记到间隔点表" if ranges else f"IOA {ioa} 不在{station.name}间隔点表内"
+            return IoaCheck(False, "IOA_OOB", detail, station.code, None, None)
+        bay, point = found
+        return IoaCheck(True, "", "", bay.code, bay, point)
+
+    def allow(self, common_addr: int, ioa: int, direction: str) -> tuple[bool, str, str]:
+        if ioa == 0 and direction != "monitor":
+            return True, "", self.by_ca.get(common_addr).code if common_addr in self.by_ca else ""
+        check = self.classify_ioa(common_addr, ioa)
+        if not check.ok:
+            return False, check.code, check.bay_code
+        return True, "", check.bay_code
 
     def peer_rows(self) -> list[dict]:
         rows = [{"common_addr": 0, "peer_name": "链路广播", "phase": "传输中", "k_max": 12, "w_max": 8}]
@@ -170,6 +240,13 @@ class YardBook:
                     )
                     points[point.ioa] = point
                 bays.append(Bay(str(bay_raw["code"]), str(bay_raw["name"]), int(bay_raw["voltage_kv"]), points))
+            ranges: list[IoaRange] = []
+            for range_raw in item.get("ioa_ranges") or []:
+                low = int(range_raw["low"])
+                high = int(range_raw["high"])
+                if low > high or low < 0 or high > 0xFFFFFF:
+                    raise RuntimeError(f"厂站{item.get('code')} IOA量程非法: {range_raw}")
+                ranges.append(IoaRange(low, high, str(range_raw.get("label") or "")))
             stations.append(
                 Station(
                     code=str(item["code"]),
@@ -180,6 +257,7 @@ class YardBook:
                     k_max=int(item.get("k_max") or 12),
                     w_max=int(item.get("w_max") or 8),
                     bays=bays,
+                    ioa_ranges=ranges,
                 )
             )
         if not stations:
